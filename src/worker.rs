@@ -243,29 +243,10 @@ impl<T: Sync + Send + 'static> Worker<T> {
                     if match2.idx == u32::MAX {
                         return true;
                     }
-                    // the tie breaker is comparatively rarely needed so we keep it
-                    // in a branch especially because we need to access the items
-                    // array here which involves some pointer chasing
-                    let item1 = self.items.get_unchecked(match1.idx);
-                    let item2 = &self.items.get_unchecked(match2.idx);
-                    let len1: u32 = item1
-                        .matcher_columns
-                        .iter()
-                        .map(|haystack| haystack.len() as u32)
-                        .sum();
-                    let len2 = item2
-                        .matcher_columns
-                        .iter()
-                        .map(|haystack| haystack.len() as u32)
-                        .sum();
-                    if len1 == len2 {
-                        if self.reverse_items {
-                            match2.idx < match1.idx
-                        } else {
-                            match1.idx < match2.idx
-                        }
+                    if self.reverse_items {
+                        match2.idx < match1.idx
                     } else {
-                        len1 < len2
+                        match1.idx < match2.idx
                     }
                 },
                 &self.canceled,
