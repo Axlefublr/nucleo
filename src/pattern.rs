@@ -49,6 +49,25 @@ impl MultiPattern {
         normalization: Normalization,
         append: bool,
     ) {
+        self.reparse_reject_fuzzy(
+            column,
+            new_text,
+            case_matching,
+            normalization,
+            append,
+            false,
+        );
+    }
+
+    pub fn reparse_reject_fuzzy(
+        &mut self,
+        column: usize,
+        new_text: &str,
+        case_matching: CaseMatching,
+        normalization: Normalization,
+        append: bool,
+        reject_fuzzy: bool,
+    ) {
         let old_status = self.cols[column].1;
         if append
             && old_status != Status::Rescore
@@ -65,6 +84,14 @@ impl MultiPattern {
         self.cols[column]
             .0
             .reparse(new_text, case_matching, normalization);
+
+        if reject_fuzzy {
+            for atom in &mut self.cols[column].0.atoms {
+                if atom.kind == AtomKind::Fuzzy {
+                    atom.kind = AtomKind::Substring;
+                }
+            }
+        }
     }
 
     pub fn column_pattern(&self, column: usize) -> &Pattern {
